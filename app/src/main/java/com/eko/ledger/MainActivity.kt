@@ -167,6 +167,22 @@ class MainActivity : ComponentActivity() {
                         busy = false
                     }
                 },
+                onRestore = {
+                    busy = true; status = "Restoring from Sheet…"
+                    lifecycleScope.launch {
+                        status = withContext(Dispatchers.IO) {
+                            val u = Store.url(ctx); val t = Store.token(ctx)
+                            if (u.isEmpty() || t.isEmpty()) return@withContext "Paste the web app URL and token above, tap Save, then Restore."
+                            try {
+                                val rows = SheetApi.list(u, t)
+                                val r = Store.restoreFromSheet(ctx, rows)
+                                "Restored ✓ ${rows.size} rows in Sheet · ${r.added} added, ${r.updated} updated on this phone." +
+                                    if (rows.size >= 1000) " (Only the newest 1000 rows come back in one go.)" else ""
+                            } catch (e: Exception) { "Restore failed: ${e.message}" }
+                        }
+                        busy = false
+                    }
+                },
                 onSync = { SyncWorker.enqueue(ctx); status = "Sync queued." },
                 categories = categories,
                 onAddCategory = { Store.addCategory(ctx, it) },
