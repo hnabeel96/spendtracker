@@ -32,6 +32,7 @@ fun SettingsScreen(
     onSave: (String, String, String) -> Unit,
     onTest: (String, String) -> Unit,
     onImport: () -> Unit,
+    onRestore: () -> Unit,
     onSync: () -> Unit,
     categories: List<String>,
     onAddCategory: (String) -> Unit,
@@ -82,6 +83,9 @@ fun SettingsScreen(
                             colors = ButtonDefaults.buttonColors(containerColor = C.Mint, contentColor = C.Ink)) { Text("Save") }
                         OutlinedButton(enabled = !busy, onClick = { onSave(url, token, name); onTest(url, token) }) { Text("Test connection") }
                     }
+                    OutlinedButton(enabled = !busy, onClick = { onSave(url, token, name); onRestore() }) { Text("Restore from Sheet") }
+                    Text("Restore copies every entry in the Sheet back to this phone, with its category. Use it after a reinstall; it's safe to run again.",
+                        color = C.Faint, fontSize = 12.sp, lineHeight = 16.sp)
                     if (status.isNotEmpty()) Text(status, color = C.Muted, fontSize = 13.sp)
                 }
             }

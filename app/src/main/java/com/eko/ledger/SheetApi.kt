@@ -18,6 +18,14 @@ object SheetApi {
     fun ping(url: String, token: String): JSONObject =
         request("$url?action=ping&token=${URLEncoder.encode(token, "UTF-8")}", "GET", null)
 
+    /** Every row in the Sheet's Transactions tab (the script caps one call at 1000 rows). */
+    fun list(url: String, token: String): List<Tx> {
+        val res = request("$url?action=list&limit=1000&token=${URLEncoder.encode(token, "UTF-8")}", "GET", null)
+        if (!res.optBoolean("ok")) error(res.optString("error", "Sheet rejected the request"))
+        val arr = res.optJSONArray("txs") ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { i -> arr.optJSONObject(i)?.let(Tx::fromSheetJson) }
+    }
+
     private fun request(start: String, firstMethod: String, payload: String?): JSONObject {
         var url = start
         var method = firstMethod

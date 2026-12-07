@@ -184,6 +184,20 @@ object Store {
         write(ctx, all(ctx).filter { it.id != tx.id } + tx.copy(synced = false, dirty = true))
     }
 
+    /** Pull everything back from the Sheet (e.g. after a reinstall). Also refills the category pickers. */
+    @Synchronized
+    fun restoreFromSheet(ctx: Context, sheet: List<Tx>): MergeResult {
+        val res = Tx.mergeFromSheet(all(ctx), sheet, deletedIds(ctx))
+        write(ctx, res.txs)
+        res.txs.forEach { t ->
+            if (t.category.isNotBlank()) {
+                val c = addCategory(ctx, t.category)
+                if (t.subcategory.isNotBlank()) addSubcategory(ctx, c, t.subcategory)
+            }
+        }
+        return res
+    }
+
     fun deletedIds(ctx: Context): Set<String> = prefs(ctx).getStringSet("deleted_ids", emptySet())!!.toSet()
     fun pendingDeletes(ctx: Context): Set<String> = prefs(ctx).getStringSet(KEY_DELETES, emptySet())!!.toSet()
 
